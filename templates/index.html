@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carnet de Dépenses — Budget Étudiant</title>
+
+<link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+<meta name="theme-color" content="#2F5D50">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="receipt">
+
+  <header class="receipt-head">
+    <div class="receipt-head-row">
+      <h1>Carnet de Dépenses</h1>
+      <div class="month-picker">
+        <label for="month-input">Mois</label>
+        <input type="month" id="month-input" value="{{ current_month }}">
+      </div>
+    </div>
+    <p class="receipt-sub">Suis ton argent, catégorie par catégorie.</p>
+  </header>
+  <div class="perforation" aria-hidden="true"></div>
+
+  <section class="stat-row" aria-label="Résumé du mois">
+    <div class="stat-card">
+      <span class="stat-label">Budget mensuel</span>
+      <div class="stat-edit" id="budget-display">
+        <span class="stat-value mono" id="stat-budget">—</span>
+        <button class="edit-btn" id="edit-budget-btn" title="Modifier le budget">✎</button>
+      </div>
+      <div class="budget-edit-form hidden" id="budget-edit-form">
+        <input type="number" id="budget-input" min="1" step="1">
+        <button class="btn-small" id="save-budget-btn">Enregistrer</button>
+      </div>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Dépensé ce mois</span>
+      <span class="stat-value mono" id="stat-spent">—</span>
+    </div>
+    <div class="stat-card" id="remaining-card">
+      <span class="stat-label">Restant</span>
+      <span class="stat-value mono" id="stat-remaining">—</span>
+    </div>
+  </section>
+
+  <section class="gauge-section" aria-label="Jauge de rythme">
+    <div class="gauge-header">
+      <h2>Jauge de rythme</h2>
+      <span class="gauge-caption" id="gauge-caption">Comparaison entre ce que tu as dépensé et où tu devrais être si le budget était étalé sur le mois.</span>
+    </div>
+    <div class="gauge-track" id="gauge-track">
+      <div class="gauge-fill" id="gauge-fill"></div>
+      <div class="gauge-marker" id="gauge-marker"><span class="gauge-marker-label">repère du jour</span></div>
+    </div>
+    <div class="gauge-ticks" id="gauge-ticks"></div>
+  </section>
+
+  <section class="charts-row">
+    <div class="chart-card">
+      <h2>Répartition par catégorie</h2>
+      <div class="chart-wrap">
+        <canvas id="category-chart"></canvas>
+      </div>
+      <ul class="legend" id="category-legend"></ul>
+    </div>
+    <div class="chart-card">
+      <h2>Évolution cumulée du mois</h2>
+      <div class="chart-wrap">
+        <canvas id="trend-chart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section class="bottom-row">
+    <div class="form-card">
+      <h2>Ajouter une dépense</h2>
+      <form id="expense-form">
+        <label for="exp-date">Date</label>
+        <input type="date" id="exp-date" required>
+
+        <label for="exp-category">Catégorie</label>
+        <select id="exp-category" required>
+          {% for cat in categories %}
+          <option value="{{ cat }}">{{ cat }}</option>
+          {% endfor %}
+        </select>
+
+        <label for="exp-label">Description (optionnel)</label>
+        <input type="text" id="exp-label" placeholder="Ex : ticket de bus, polycopié...">
+
+        <label for="exp-amount">Montant (FCFA)</label>
+        <input type="number" id="exp-amount" min="1" step="1" required>
+
+        <p class="form-error hidden" id="form-error"></p>
+        <button type="submit" class="btn-primary">Ajouter la dépense</button>
+      </form>
+    </div>
+
+    <div class="ledger-card">
+      <h2>Historique du mois</h2>
+      <div class="ledger-list" id="ledger-list">
+        <p class="empty-state" id="empty-state">Aucune dépense enregistrée ce mois-ci. Ajoute la première à gauche.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
